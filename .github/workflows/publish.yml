@@ -1,0 +1,21 @@
+# Репозиторийи код ба шохаи publish APK, version.json ва notes.md мефиристад;
+# ин ҷо онҳо ба Release табдил меёбанд.
+name: publish
+on:
+  push:
+    branches: [publish]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          version=$(jq -r .version version.json)
+          echo "$(jq -r .sha256 version.json)  quroni-karim-$version.apk" | sha256sum -c
+          gh release create "v$version" "quroni-karim-$version.apk" version.json \
+            --target main --title "Қуръони Карим $version" --notes-file notes.md
