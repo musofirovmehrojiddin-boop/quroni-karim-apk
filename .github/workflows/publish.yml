@@ -16,6 +16,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           version=$(jq -r .version version.json)
-          echo "$(jq -r .sha256 version.json)  quroni-karim-$version.apk" | sha256sum -c
-          gh release create "v$version" "quroni-karim-$version.apk" version.json \
+          # Файли умумӣ ва файлҳои хурди ҳар протсессор (аз 1.9.4).
+          jq -r '., (.apks // {})[] | "\(.sha256)  \(.url | split("/") | last)"' version.json > sums
+          cat sums; sha256sum -c sums
+          gh release create "v$version" $(cut -d' ' -f3 sums) version.json \
             --target main --title "Қуръони Карим $version" --notes-file notes.md
